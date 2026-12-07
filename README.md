@@ -1,6 +1,15 @@
 # StockFlow
 
+[![Java 21](https://img.shields.io/badge/Java-21-orange?logo=openjdk&logoColor=white)](https://github.com/HernandesWolf/StockFlow-H1)
+[![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.x-6DB33F?logo=springboot&logoColor=white)](https://github.com/HernandesWolf/StockFlow-H1)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)](https://github.com/HernandesWolf/StockFlow-H1)
+[![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)](https://github.com/HernandesWolf/StockFlow-H1)
+
 **API REST para gestão de vendas e estoque**, desenvolvida com Java 21 e Spring Boot. O projeto prioriza integridade transacional: impedir estoque negativo, evitar vendas duplicadas e manter histórico auditável das operações.
+
+> **Por que este projeto importa:** ele demonstra backend de verdade — concorrência com `SELECT ... FOR UPDATE`, idempotência de vendas, cancelamento que reverte o estoque na mesma transação e valores monetários com `BigDecimal` / `NUMERIC(12,2)`. Não é um CRUD de exemplo.
+
+**Status:** projeto de portfólio concluído em sua base, em evolução (próximo passo: interface web com React e TypeScript).
 
 ## Tecnologias
 
