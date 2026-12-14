@@ -3,7 +3,8 @@
 # StockFlow
 
 [![Java 21](https://img.shields.io/badge/Java-21-orange?logo=openjdk&logoColor=white)](https://github.com/HernandesWolf/StockFlow-H1)
-[![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.x-6DB33F?logo=springboot&logoColor=white)](https://github.com/HernandesWolf/StockFlow-H1)
+[![CI](https://github.com/HernandesWolf/StockFlow-H1/actions/workflows/ci.yml/badge.svg)](https://github.com/HernandesWolf/StockFlow-H1/actions/workflows/ci.yml)
+[![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.5.6-6DB33F?logo=springboot&logoColor=white)](https://github.com/HernandesWolf/StockFlow-H1)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)](https://github.com/HernandesWolf/StockFlow-H1)
 [![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)](https://github.com/HernandesWolf/StockFlow-H1)
 
@@ -11,7 +12,7 @@
 
 > **Por que este projeto importa:** ele demonstra backend de verdade — concorrência com `SELECT ... FOR UPDATE`, idempotência de vendas, cancelamento que reverte o estoque na mesma transação e valores monetários com `BigDecimal` / `NUMERIC(12,2)`. Não é um CRUD de exemplo.
 
-**Status:** projeto de portfólio concluído em sua base, em evolução (próximo passo: interface web com React e TypeScript).
+**Status:** projeto de portfólio com base concluída, em evolução (próximo passo: interface web com React e TypeScript). Ainda não há interface web nem implantação de produção; a suíte tem 63 métodos `@Test` (unitários e integração com Testcontainers) executados no CI.
 
 ## Tecnologias
 
@@ -54,15 +55,19 @@ Valores monetários usam `BigDecimal` no Java e `NUMERIC(12,2)` no banco. Preço
 
 Pré-requisitos: Java 21, Maven e Docker com Docker Compose.
 
+> **Atenção:** o projeto Maven e o Docker Compose vivem na subpasta `stockflow/`. Todos os comandos abaixo partem da raiz do repositório entrando nela primeiro — rodar na raiz não encontra `pom.xml` nem `docker-compose.yml`.
+
 ### Aplicação e banco em containers
 
 ```bash
+cd stockflow
 docker compose up --build
 ```
 
 ### Banco em container e aplicação local
 
 ```bash
+cd stockflow
 docker compose up -d db
 mvn spring-boot:run
 ```
@@ -77,6 +82,7 @@ Na primeira execução, o projeto cria um usuário administrativo de demonstraç
 ## Testes
 
 ```bash
+cd stockflow
 mvn test
 ```
 
@@ -91,7 +97,8 @@ Os testes de integração documentados incluem cenários de concorrência, idemp
 ## Estrutura do projeto
 
 ```text
-src/main/java/com/stockflow/
+stockflow/                       # projeto Maven (pom.xml, docker-compose.yml, Dockerfile)
+└── src/main/java/com/stockflow/
 ├── config/       configuração, JWT e OpenAPI
 ├── domain/       entidades e regras de domínio
 ├── repository/   persistência e consultas
@@ -99,14 +106,18 @@ src/main/java/com/stockflow/
 ├── security/     autenticação e autorização
 └── web/          controllers, DTOs e tratamento de erros
 
-src/main/resources/db/migration/  migrações Flyway
-src/test/java/                    testes unitários e de integração
+stockflow/src/main/resources/db/migration/  migrações Flyway
+stockflow/src/test/java/                    testes unitários e de integração
 ```
 
 ## Próximos passos
 
 - Interface web com React e TypeScript
 - Evolução da experiência de operação e dos relatórios
+
+## Licença
+
+A licença de uso e distribuição ainda será definida pelo autor. Até lá, o código público serve como vitrine do desenvolvimento e não concede automaticamente direitos de reutilização comercial.
 
 ---
 
