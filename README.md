@@ -69,15 +69,17 @@ docker compose up --build
 ```bash
 cd stockflow
 docker compose up -d db
-mvn spring-boot:run
+SPRING_PROFILES_ACTIVE=dev mvn spring-boot:run
 ```
 
-A documentação interativa fica disponível em:
-
-- Swagger UI: http://localhost:8080/swagger-ui.html
 - Health check: http://localhost:8080/actuator/health
+- Swagger UI: http://localhost:8080/swagger-ui.html (**somente no profile `dev`**)
 
-Na primeira execução, o projeto cria um usuário administrativo de demonstração. Consulte `.env.example` e a configuração da aplicação para conhecer e substituir as credenciais locais. **Não reutilize credenciais de demonstração em ambientes expostos.**
+### Segurança e profiles
+
+- **Dev local (padrão do compose):** a API sobe com o profile `dev`, com valores de desenvolvimento claramente marcados (`dev-only-*`) e Swagger UI habilitado em http://localhost:8080/swagger-ui.html. O admin inicial de dev é criado a partir dessa configuração; para usar outra senha, defina `ADMIN_PASSWORD` no `.env` (veja `stockflow/.env.example`) antes da primeira subida.
+- **Fora de dev:** `DB_PASSWORD`, `JWT_SECRET` (mínimo 32 caracteres) e `ADMIN_PASSWORD` (mínimo 12) são **obrigatórias** e precisam ser fortes e próprias do ambiente. Sem elas — ou com placeholder/valor de desenvolvimento — a aplicação **aborta a subida** com mensagem clara, sem imprimir valores. O Swagger/OpenAPI fica fechado fora do profile `dev`.
+- Rodando pela IDE/linha de comando fora do compose, ative o profile dev explicitamente: `SPRING_PROFILES_ACTIVE=dev mvn spring-boot:run`.
 
 ## Testes
 

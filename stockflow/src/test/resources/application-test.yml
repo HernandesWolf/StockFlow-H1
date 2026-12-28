@@ -1,0 +1,7 @@
+# Profile TEST: valores explícitos só para a suíte (Testcontainers/CI). Nunca usar fora de teste.
+stockflow:
+  jwt:
+    secret: test-only-jwt-secret-nao-usar-fora-de-teste
+  admin:
+    username: admin
+    password: test-only-admin-password

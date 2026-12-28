@@ -7,9 +7,11 @@ import io.swagger.v3.oas.models.security.SecurityRequirement;
 import io.swagger.v3.oas.models.security.SecurityScheme;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Profile;
 
-/** Configura o Swagger UI (http://localhost:8080/swagger-ui.html) com o botão "Authorize" para o JWT. */
+/** Swagger UI só no profile dev; fora dele a documentação da API fica fechada. */
 @Configuration
+@Profile("dev")
 public class OpenApiConfig {
 
     private static final String SCHEME_NAME = "bearer-jwt";

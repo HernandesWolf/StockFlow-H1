@@ -1,12 +1,17 @@
-# Sobe o banco e a API:  docker compose up --build
+# Sobe o banco e a API em modo DEV local:  docker compose up --build
 # Só o banco (para rodar a API pela IDE):  docker compose up -d db
+#
+# ATENÇÃO: os valores "dev-only-*" abaixo são SOMENTE para desenvolvimento local.
+# A API sobe com o profile dev por padrão neste compose. Fora de dev, defina
+# DB_PASSWORD, JWT_SECRET e ADMIN_PASSWORD fortes via ambiente/.env — a aplicação
+# aborta a subida se receber estes valores de dev fora do profile dev.
 services:
   db:
     image: postgres:16-alpine
     environment:
       POSTGRES_DB: stockflow
       POSTGRES_USER: stockflow
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-stockflow}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-dev-only-db-password}
     ports:
       - "5432:5432"
     volumes:
@@ -23,12 +28,13 @@ services:
       db:
         condition: service_healthy
     environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
       DB_URL: jdbc:postgresql://db:5432/stockflow
       DB_USER: stockflow
-      DB_PASSWORD: ${DB_PASSWORD:-stockflow}
-      JWT_SECRET: ${JWT_SECRET:-dev-only-secret-change-me-0123456789abcdef}
+      DB_PASSWORD: ${DB_PASSWORD:-dev-only-db-password}
+      JWT_SECRET: ${JWT_SECRET:-dev-only-jwt-secret-nao-usar-fora-de-dev}
       ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
-      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin12345}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-dev-only-admin-password}
     ports:
       - "8080:8080"
 
