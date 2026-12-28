@@ -9,10 +9,14 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.context.annotation.DependsOn;
 import org.springframework.stereotype.Component;
 
-/** Na primeira execução (banco sem usuários) cria o administrador inicial. */
+/** Na primeira execução (banco sem usuários) cria o administrador inicial.
+ *  Fora de dev/test a senha vem obrigatoriamente de ADMIN_PASSWORD: o
+ *  SecurityDefaultsValidator aborta a subida antes daqui se ela for padrão/ausente. */
 @Component
+@DependsOn("securityDefaultsValidator")
 public class AdminSeeder implements ApplicationRunner {
 
     private static final Logger log = LoggerFactory.getLogger(AdminSeeder.class);
@@ -38,7 +42,6 @@ public class AdminSeeder implements ApplicationRunner {
             return;
         }
         users.save(new AppUser(username, passwordEncoder.encode(password), Role.ADMIN));
-        log.warn("Usuário administrador inicial '{}' criado. Troque a senha padrão (variável ADMIN_PASSWORD) em produção!",
-                username);
+        log.warn("Usuário administrador inicial '{}' criado a partir da configuração do ambiente.", username);
     }
 }

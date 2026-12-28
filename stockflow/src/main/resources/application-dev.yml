@@ -1,0 +1,19 @@
+# Profile DEV: valores abaixo são SOMENTE para desenvolvimento local.
+# Fora deste profile a aplicação recusa estes valores (SecurityDefaultsValidator).
+spring:
+  datasource:
+    password: ${DB_PASSWORD:dev-only-db-password}
+
+# Documentação interativa só em dev.
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui.html
+
+stockflow:
+  jwt:
+    secret: ${JWT_SECRET:dev-only-jwt-secret-nao-usar-fora-de-dev}
+  admin:
+    password: ${ADMIN_PASSWORD:dev-only-admin-password}

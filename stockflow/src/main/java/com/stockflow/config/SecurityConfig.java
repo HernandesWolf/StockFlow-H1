@@ -5,6 +5,8 @@ import com.stockflow.security.JwtService;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.env.Environment;
+import org.springframework.core.env.Profiles;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
@@ -21,7 +23,7 @@ import java.io.IOException;
 
 /**
  * Regras de acesso:
- *  - Login, health check e documentação da API são públicos.
+ *  - Login e health check são públicos; a documentação da API (Swagger) só é pública no profile dev.
  *  - Todo o resto exige token JWT.
  *  - ADMIN: cadastros (produtos, categorias, fornecedores), ajustes de inventário,
  *    cancelamento de vendas, relatórios e gestão de usuários.
@@ -32,14 +34,20 @@ import java.io.IOException;
 public class SecurityConfig {
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtService jwtService) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtService jwtService,
+                                                   Environment environment) throws Exception {
+        boolean dev = environment.acceptsProfiles(Profiles.of("dev"));
         http
                 .csrf(AbstractHttpConfigurer::disable) // API stateless com token no header: sem cookies, sem CSRF
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/auth/**", "/error",
-                                "/actuator/health", "/actuator/health/**",
-                                "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
+                .authorizeHttpRequests(auth -> {
+                    auth.requestMatchers("/api/auth/**", "/error",
+                            "/actuator/health", "/actuator/health/**").permitAll();
+                    if (dev) {
+                        // Swagger/OpenAPI só existe (e só é público) em desenvolvimento.
+                        auth.requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll();
+                    }
+                    auth
                         .requestMatchers("/api/users/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/products/**", "/api/categories/**", "/api/suppliers/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/api/products/**", "/api/categories/**", "/api/suppliers/**").hasRole("ADMIN")
@@ -47,7 +55,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/stock/adjustments").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/sales/*/cancel").hasRole("ADMIN")
                         .requestMatchers("/api/reports/**").hasRole("ADMIN")
-                        .anyRequest().authenticated())
+                        .anyRequest().authenticated();
+                })
                 .exceptionHandling(handling -> handling
                         .authenticationEntryPoint((request, response, ex) -> writeProblem(response,
                                 HttpServletResponse.SC_UNAUTHORIZED, "Não autenticado",

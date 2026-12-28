@@ -12,14 +12,14 @@ Pré-requisitos: Java 21, Maven e Docker.
 # Opção 1 - tudo em containers (banco + API)
 docker compose up --build
 
-# Opção 2 - só o banco no Docker, API pela linha de comando/IDE
+# Opção 2 - só o banco no Docker, API pela linha de comando/IDE (profile dev explícito)
 docker compose up -d db
-mvn spring-boot:run
+SPRING_PROFILES_ACTIVE=dev mvn spring-boot:run
 ```
 
-- Swagger UI (documentação interativa): http://localhost:8080/swagger-ui.html
+- Swagger UI (documentação interativa, **somente no profile `dev`**): http://localhost:8080/swagger-ui.html
 - Health check: http://localhost:8080/actuator/health
-- Usuário admin criado na 1ª execução: `admin` / `admin12345` (troque via `.env`, veja `.env.example`)
+- Usuário admin criado na 1ª execução a partir da configuração do ambiente (em dev, valores `dev-only-*` do compose/`application-dev.yml`; troque via `.env`, veja `.env.example`)
 
 ### Testes
 
@@ -28,12 +28,18 @@ mvn test      # unitários (*Test) - rápidos, sem Docker
 mvn verify    # unitários + integração (*IT) - usam Testcontainers (precisa de Docker)
 ```
 
+### Segurança e profiles
+
+- **Dev local (padrão do compose):** a API sobe com o profile `dev`, com valores de desenvolvimento claramente marcados (`dev-only-*`) e Swagger UI habilitado em http://localhost:8080/swagger-ui.html. O admin inicial de dev é criado a partir dessa configuração; para usar outra senha, defina `ADMIN_PASSWORD` no `.env` (veja `stockflow/.env.example`) antes da primeira subida.
+- **Fora de dev:** `DB_PASSWORD`, `JWT_SECRET` (mínimo 32 caracteres) e `ADMIN_PASSWORD` (mínimo 12) são **obrigatórias** e precisam ser fortes e próprias do ambiente. Sem elas — ou com placeholder/valor de desenvolvimento — a aplicação **aborta a subida** com mensagem clara, sem imprimir valores. O Swagger/OpenAPI fica fechado fora do profile `dev`.
+- Rodando pela IDE/linha de comando fora do compose, ative o profile dev explicitamente: `SPRING_PROFILES_ACTIVE=dev mvn spring-boot:run`.
+
 ## Fluxo rápido (exemplo)
 
 ```bash
-# 1) login -> devolve o token JWT
+# 1) login -> devolve o token JWT (exporte ADMIN_PASSWORD com a senha do seu ambiente dev)
 curl -s -X POST localhost:8080/api/auth/login -H 'Content-Type: application/json' \
-  -d '{"username":"admin","password":"admin12345"}'
+  -d "{\"username\":\"admin\",\"password\":\"$ADMIN_PASSWORD\"}"
 
 # 2) registrar uma venda (o header Idempotency-Key é obrigatório)
 curl -s -X POST localhost:8080/api/sales \
@@ -84,7 +90,7 @@ Teste: `DatabaseConstraintsIT`.
 - Valores monetários em `NUMERIC(12,2)` / `BigDecimal` (nunca `double`).
 - Preço e custo são "fotografados" no item da venda: mudar o produto depois não altera vendas antigas.
 - Esquema versionado com Flyway; Hibernate só valida (`ddl-auto: validate`).
-- Segurança: Spring Security + JWT, perfis `ADMIN` e `OPERATOR`.
+- Segurança: Spring Security + JWT, perfis `ADMIN` e `OPERATOR`; Swagger só em `dev` e fail-fast de segredos fora de dev/test (ver "Segurança e profiles").
 - CI: GitHub Actions roda `mvn verify` e confere se a imagem Docker compila.
 
 ## Estrutura

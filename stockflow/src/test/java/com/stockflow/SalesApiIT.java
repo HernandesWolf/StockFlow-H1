@@ -21,7 +21,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class SalesApiIT extends AbstractIntegrationTest {
 
     private static final String ADMIN_USER = "admin";
-    private static final String ADMIN_PASSWORD = "admin12345"; // padrão do application.yml
+    private static final String ADMIN_PASSWORD = "test-only-admin-password"; // padrão do application.yml
 
     @Autowired
     private MockMvc mvc;

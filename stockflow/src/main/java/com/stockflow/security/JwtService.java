@@ -6,6 +6,7 @@ import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
+import org.springframework.context.annotation.DependsOn;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
@@ -17,6 +18,7 @@ import java.util.Optional;
 
 /** Gera e valida tokens JWT (assinados com HMAC-SHA). */
 @Service
+@DependsOn("securityDefaultsValidator")
 public class JwtService {
 
     private static final String ROLE_CLAIM = "role";

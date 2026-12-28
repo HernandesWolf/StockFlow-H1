@@ -4,7 +4,7 @@ spring:
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/stockflow}
     username: ${DB_USER:stockflow}
-    password: ${DB_PASSWORD:stockflow}
+    password: ${DB_PASSWORD:}
   jpa:
     open-in-view: false          # sessão do banco NÃO fica aberta durante a renderização do JSON
     hibernate:
@@ -31,19 +31,22 @@ management:
       probes:
         enabled: true
 
+# Swagger/OpenAPI fechados por padrão; só o profile dev habilita (application-dev.yml).
 springdoc:
+  api-docs:
+    enabled: false
   swagger-ui:
-    path: /swagger-ui.html
+    enabled: false
 
 stockflow:
   jwt:
-    # Em produção SEMPRE defina JWT_SECRET (mínimo 32 caracteres). Este valor é só para desenvolvimento.
-    secret: ${JWT_SECRET:dev-only-secret-change-me-0123456789abcdef}
+    # Sem default: fora de dev/test a subida aborta se JWT_SECRET estiver ausente, curto ou for valor padrão.
+    secret: ${JWT_SECRET:}
     expiration: 2h
   admin:
     # Usuário criado na primeira execução, se ainda não existir nenhum usuário.
     username: ${ADMIN_USERNAME:admin}
-    password: ${ADMIN_PASSWORD:admin12345}
+    password: ${ADMIN_PASSWORD:}
   report:
     # Fuso usado para definir "o dia" nos relatórios de receita.
     zone: ${REPORT_ZONE:America/Sao_Paulo}
